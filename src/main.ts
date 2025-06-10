@@ -14,6 +14,7 @@ import { NestFactory } from '@nestjs/core'
 import { NestFastifyApplication } from '@nestjs/platform-fastify'
 
 import { useContainer } from 'class-validator'
+import dotenv from 'dotenv'
 
 import { AppModule } from './app.module'
 import { fastifyApp } from './common/adapters/fastify.adapter'
@@ -24,6 +25,14 @@ import { setupSwagger } from './setup-swagger'
 import { LoggerService } from './shared/logger/logger.service'
 
 declare const module: any
+
+// 在应用启动前立即加载环境变量
+// 获取项目根目录（从dist返回上一级）
+const projectRoot = path.resolve(__dirname, '..')
+// 如果NODE_ENV未设置，默认为production
+const nodeEnv = process.env.NODE_ENV || 'production'
+dotenv.config({ path: path.join(projectRoot, `.env.${nodeEnv}`) })
+dotenv.config({ path: path.join(projectRoot, '.env') })
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(

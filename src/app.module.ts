@@ -7,6 +7,8 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 import { ThrottlerGuard } from '@nestjs/throttler'
 import { ClsModule } from 'nestjs-cls'
 
+import path from 'node:path'
+
 import config from '~/config'
 import { SharedModule } from '~/shared/shared.module'
 
@@ -29,13 +31,20 @@ import { DatabaseModule } from './shared/database/database.module'
 
 import { SocketModule } from './socket/socket.module'
 
+// 获取项目根目录
+const projectRoot = path.resolve(__dirname, '..')
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       expandVariables: true,
-      // 指定多个 env 文件时，第一个优先级最高
-      envFilePath: ['.env.local', `.env.${process.env.NODE_ENV}`, '.env'],
+      // 指定多个 env 文件时，第一个优先级最高，使用绝对路径
+      envFilePath: [
+        path.join(projectRoot, '.env.local'),
+        path.join(projectRoot, `.env.${process.env.NODE_ENV}`),
+        path.join(projectRoot, '.env'),
+      ],
       load: [...Object.values(config)],
     }),
     // 启用 CLS 上下文
